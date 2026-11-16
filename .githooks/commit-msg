@@ -1,0 +1,31 @@
+#!/bin/sh
+# ECC attribution policy: no AI assistant attribution, real Git identity.
+# Enable once per clone: git config core.hooksPath .githooks
+# Human co-authors stay allowed; never rewrites a commit.
+msg="$1"
+status=0
+lines=$(grep -v '^#' "$msg")
+trailer='^[[:space:]]*(co-authored-by|signed-off-by|assisted-by|generated-by|helped-by)[[:space:]]*:'
+
+if printf '%s\n' "$lines" | grep -Eiq "$trailer.*@anthropic\.com" \
+  || printf '%s\n' "$lines" | grep -Eiq "$trailer[[:space:]]*claude([[:space:]]+(code|opus|sonnet|haiku|fable)([[:space:]][^<]*)?)?[[:space:]]*(<|\$)"; then
+  echo "AI assistant attribution is not allowed: remove the trailer naming the assistant." >&2
+  status=1
+fi
+if printf '%s\n' "$lines" | grep -Eiq 'generated with \[?claude code|claude\.com/claude-code|claude\.ai/code'; then
+  echo "AI generation notice is not allowed: remove the 'Generated with Claude Code' line." >&2
+  status=1
+fi
+for role in AUTHOR COMMITTER; do
+  ident=$(git var "GIT_${role}_IDENT") || exit 1
+  email=$(printf '%s' "$ident" | sed -n 's/^[^<]*<\([^>]*\)>.*/\1/p')
+  name=$(printf '%s' "$ident" | sed -n 's/^\([^<]*[^< ]\) *<.*/\1/p')
+  if printf '%s' "$email" | grep -Eiq '@anthropic\.com$' || printf '%s' "$name" | grep -Eiq '^claude([[:space:]]+(code|opus|sonnet|haiku|fable)([[:space:]].*)?)?$'; then
+    echo "$role must be the human contributor, not \"$name <$email>\"." >&2
+    status=1
+  elif ! printf '%s' "$email" | grep -Eq '^[^@[:space:]<>]+@[^@[:space:]<>]+\.[^@[:space:]<>]+$'; then
+    echo "$role e-mail \"$email\" is not a valid address; set it with: git config user.email <address>." >&2
+    status=1
+  fi
+done
+exit $status
