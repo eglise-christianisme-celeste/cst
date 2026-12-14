@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import RichText from "@/components/content/RichText";
 import Container from "@/components/layout/Container";
 import SiteAlertTicker from "@/components/layout/SiteAlertTicker";
 import DocumentCard from "@/components/documents/DocumentCard";
@@ -12,6 +13,7 @@ import {
   getNews,
   getNewsBySlug,
 } from "@/lib/api";
+import { parseRichText, richTextLength } from "@/lib/richText";
 import { formatDate } from "@/lib/utils";
 
 import styles from "../actu-detail.module.scss";
@@ -82,13 +84,10 @@ export default async function NewsDetailPage({
     item.attachment?.type === "image" &&
     (!item.imageUrl || item.attachment.url === item.imageUrl);
 
-  const paragraphs = item.content
-    .split("\n\n")
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
+  const blocks = parseRichText(item.content);
 
   const useEditorialColumns =
-    paragraphs.length >= 4 && item.content.trim().length >= 1800;
+    blocks.length >= 4 && richTextLength(blocks) >= 1800;
 
   return (
     <>
@@ -125,9 +124,7 @@ export default async function NewsDetailPage({
           className={styles.body}
           data-editorial-columns={useEditorialColumns ? "true" : "false"}
         >
-          {paragraphs.map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
+          <RichText blocks={blocks} />
         </div>
 
         {item.attachment &&

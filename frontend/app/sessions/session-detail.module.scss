@@ -188,7 +188,5 @@
   font-size: v.$font-size-body-fluid;
   line-height: 1.82;
 
-  p + p {
-    margin-top: 1.15rem;
-  }
+  @include m.rich-text(1.15rem);
 }

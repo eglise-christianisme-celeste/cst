@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
+import RichText from "@/components/content/RichText";
 import DocumentCard from "@/components/documents/DocumentCard";
 import Container from "@/components/layout/Container";
 import SiteAlertTicker from "@/components/layout/SiteAlertTicker";
 import BackButton from "@/components/navigation/BackButton";
 import Badge from "@/components/ui/Badge";
 import { getSessionBySlug, getSessions } from "@/lib/api";
+import { parseRichText } from "@/lib/richText";
 import { formatDate } from "@/lib/utils";
 
 import styles from "../session-detail.module.scss";
@@ -47,10 +49,7 @@ export default async function SessionDetailPage({
   if (!session) notFound();
 
   const docs = session.documents ?? [];
-  const paragraphs = (session.content ?? session.summary)
-    .split("\n\n")
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
+  const blocks = parseRichText(session.content ?? session.summary);
 
   return (
     <>
@@ -99,11 +98,9 @@ export default async function SessionDetailPage({
           </div>
         ) : null}
 
-        {paragraphs.length > 0 ? (
+        {blocks.length > 0 ? (
           <section className={styles.content} aria-label="Présentation de la session">
-            {paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
+            <RichText blocks={blocks} />
           </section>
         ) : null}
 

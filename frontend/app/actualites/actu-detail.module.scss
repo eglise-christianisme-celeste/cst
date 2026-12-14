@@ -89,12 +89,10 @@
   font-size: v.$font-size-body-fluid;
   line-height: 1.86;
 
+  @include m.rich-text(1.2rem);
+
   p {
     break-inside: avoid;
-  }
-
-  p + p {
-    margin-top: 1.2rem;
   }
 }
 
@@ -176,12 +174,22 @@
     column-gap: clamp(2.5rem, 1.5rem + 1.5vw, 4.5rem);
     column-rule: 1px solid rgba(227, 234, 241, 0.95);
 
-    p {
+    > * {
       margin: 0 0 1.35rem;
     }
 
-    p + p {
+    > * + * {
       margin-top: 0;
+    }
+
+    > * + h2,
+    > * + h3 {
+      margin-top: 0.8rem;
+    }
+
+    > h2,
+    > h3 {
+      margin-bottom: 0.6rem;
     }
   }
 

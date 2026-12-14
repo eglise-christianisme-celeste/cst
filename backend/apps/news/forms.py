@@ -137,7 +137,13 @@ class NewsForm(forms.ModelForm):
             "seo_description": forms.Textarea(attrs={"rows": 3}),
         }
         help_texts = {
-            "content": "Texte simple : séparez les paragraphes par une ligne vide.",
+            "content": (
+                "Une ligne vide sépare deux paragraphes. En début de ligne : "
+                "« - » pour une liste à puces, « 1. » pour une liste numérotée, "
+                "« ## » pour un intertitre (une ligne seule en MAJUSCULES en est un aussi), "
+                "« > » pour une citation. **texte** en gras, *texte* en italique. "
+                "Les adresses web et e-mail deviennent des liens."
+            ),
             "image_alt": (
                 "Décrivez brièvement l’image pour l’accessibilité. "
                 "À défaut, le titre de l’actualité sera utilisé."
