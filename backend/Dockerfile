@@ -5,7 +5,7 @@
 #   --require-hashes et uniquement des wheels (musllinux) ; pip retiré ensuite.
 # - Code propriété de root, en lecture seule pour cst ; seuls media/ et staticfiles/ lui appartiennent.
 # - Pas de HEALTHCHECK ici : l'image sert aussi au worker Celery, chaque service déclare le sien.
-ARG PYTHON_IMAGE=python:3.12-alpine@sha256:1b668429b3511ab407d8e00648891631b0b1a4d7e15e3ca70f38ab5b91ad4ab4
+ARG PYTHON_IMAGE=python:3.12-alpine@sha256:bc21b0346f531d55bcf3759f1f03df668fa0f0ba6bb1f5fa50f395f9dd680ea7
 
 # Mêmes droits quel que soit le contexte de build (instantané de la CI aux répertoires en 0700, copie Windows aux
 # fichiers en 0666) : répertoires 0755, fichiers 0644, 0755 s'ils sont exécutables. Seule cette étape paie le chmod.
